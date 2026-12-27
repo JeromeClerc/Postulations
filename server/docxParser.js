@@ -23,6 +23,11 @@ export const TEMPLATES = [
     label: "Cheffe d'équipe en production",
     file: 'LM_Cheffe_Equipe_Production.docx',
   },
+  {
+    id: 'offre_spontanee',
+    label: "Offre spontanée",
+    file: 'LM_Offre_spontanee.docx',
+  },
 ];
 
 function decodeXmlEntities(text) {
@@ -121,7 +126,9 @@ export async function parseDocxTemplate(templateId) {
   if (middleParagraphs.length > 0) {
     const lastMiddle = middleParagraphs[middleParagraphs.length - 1];
     if (/salutations|agréer/i.test(lastMiddle)) {
-      closingParagraph = lastMiddle.replace(/Madame,\s*Monsieur/gi, '%INTERLOCUTEUR%');
+      closingParagraph = lastMiddle
+        .replace(/\{\{FORMULE_APPEL\}\}/gi, '%INTERLOCUTEUR%')
+        .replace(/Madame,\s*Monsieur/gi, '%INTERLOCUTEUR%');
       bodyParagraphs = middleParagraphs.slice(0, -1);
     }
   }

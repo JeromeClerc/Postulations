@@ -113,6 +113,7 @@ Les fichiers modèles dans le dossier `lettres/` sont lus dynamiquement par le s
 - `lettres/LM_Apprentissage.docx`
 - `lettres/LM_Assistante_administrative.docx`
 - `lettres/LM_Cheffe_Equipe_Production.docx`
+- `lettres/LM_Offre_spontanee.docx`
 
 Si vous modifiez l'un de ces fichiers Word (par exemple votre numéro de téléphone, votre adresse ou un paragraphe), il suffit de remplacer le fichier `.docx` dans `lettres/` : le générateur prendra immédiatement en compte la nouvelle version.
 

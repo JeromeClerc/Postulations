@@ -19,6 +19,7 @@ const FALLBACK_TEMPLATES = [
   { id: 'apprentissage', label: "Apprentie employée de commerce" },
   { id: 'assistante_admin', label: "Assistante administrative" },
   { id: 'cheffe_equipe_prod', label: "Cheffe d'équipe en production" },
+  { id: 'offre_spontanee', label: "Offre spontanée" },
 ];
 
 export default function App() {
