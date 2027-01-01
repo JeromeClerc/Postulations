@@ -80,6 +80,15 @@ export async function personalizeLetter({
   const ai = new GoogleGenAI({ apiKey });
   const model = getGeminiModel();
 
+  const isCommerceDetails = template.id === 'commerce_details';
+
+  const lengthAndToneRules = isCommerceDetails
+    ? `- Rédige en français suisse (ton professionnel, direct, sans emphase). Interdiction d’utiliser des clichés ("parcours non linéaire", "dynamique et solaire", "orientée solutions", "passionnée par le travail bien fait").
+- CONSIGNE SPÉCIFIQUE COMMERCE DE DÉTAIL : Adopte un ton concret, énergique et terre-à-terre adapté à la grande distribution suisse (Lidl, Denner, Aldi, Coop, Migros). Ne mets pas en avant la formation RH ni des compétences bureautiques avancées (Bexio, Trello, IA), qui peuvent donner l’impression d’un profil surqualifié ou peu durable en rayon. Insiste plutôt sur le rythme de travail, la fiabilité, la logistique/mise en rayon, l’hygiène, la flexibilité horaire et le contact client. Longueur totale des 2 paragraphes générés : 90 à 130 mots maximum (1 page A4 garantie).
+- Remplace {{OBJET_CANDIDATURE}} par un objet clair et direct, remplace les blocs {{PARAGRAPHE_VOUS_IA}} / {{PARAGRAPHE_VOUS_ENSEIGNE_IA}} par 1 paragraphe d'accroche ciblé sur l'enseigne et le poste, et remplace {{PARAGRAPHE_ATOUS_ET_POSTURE_IA}} par 1 paragraphe court centré sur la posture terrain, tout en conservant fidèlement les paragraphes fixes du modèle (stage chez Ateapic, expérience Ecomanif SA, 4 langues, disponibilité).`
+    : `- Rédige en français suisse (ton professionnel, direct, sans emphase). Interdiction d’utiliser des clichés ("parcours non linéaire", "dynamique et solaire", "orientée solutions", "passionnée par le travail bien fait").
+- Garde exactement 4 paragraphes bien équilibrés dans "bodyParagraphs". Longueur totale des 3 paragraphes générés : 160 à 220 mots maximum afin que la lettre tienne impérativement sur une seule page A4.`;
+
   const systemInstruction = `Tu es un expert en recrutement et rédaction de lettres de motivation en Suisse romande.
 Tu aides Laura Guillen-Marra à personnaliser sa lettre de motivation type à partir :
 1. Du modèle Word sélectionné (qui contient ses vraies expériences, formations et atouts).
@@ -89,11 +98,10 @@ Tu aides Laura Guillen-Marra à personnaliser sa lettre de motivation type à pa
 
 RÈGLES STRICTES :
 - Tu dois IMPÉRATIVEMENT utiliser la recherche Google si un nom d'entreprise apparaît dans l'adresse ou le contexte, afin d'intégrer des éléments concrets et authentiques sur l'entreprise.
-- Tu dois remplacer TOUS les crochets et variables de modèle, aussi bien entre crochets [...] (ex: [Une phrase...], [– Réf. éventuelle], [reprendre 1 ou 2 mots-clés...], [opératrice de production / cheffe d'équipe], [ou : ...]) qu'entre doubles accolades {{...}} (ex: {{INTITULE_POSTE_OU_DOMAINE}}, {{PARAGRAPHE_VOUS_IA}}, {{PARAGRAPHE_MOI_METIER_IA}}, {{PARAGRAPHE_DISPO_ET_ACTION_IA}}). Il ne doit rester AUCUN crochet "[" ou "]" ni aucune accolade "{{" ou "}}" dans le résultat final.
+- Tu dois remplacer TOUS les crochets et variables de modèle, aussi bien entre crochets [...] (ex: [Une phrase...], [– Réf. éventuelle], [reprendre 1 ou 2 mots-clés...], [opératrice de production / cheffe d'équipe], [ou : ...]) qu'entre doubles accolades {{...}} (ex: {{OBJET_CANDIDATURE}}, {{INTITULE_POSTE_OU_DOMAINE}}, {{PARAGRAPHE_VOUS_IA}}, {{PARAGRAPHE_VOUS_ENSEIGNE_IA}}, {{PARAGRAPHE_MOI_METIER_IA}}, {{PARAGRAPHE_ATOUS_ET_POSTURE_IA}}, {{PARAGRAPHE_DISPO_ET_ACTION_IA}}). Il ne doit rester AUCUN crochet "[" ou "]" ni aucune accolade "{{" ou "}}" dans le résultat final.
 - Si le modèle contient des blocs {{PARAGRAPHE_VOUS_IA}}, {{PARAGRAPHE_MOI_METIER_IA}} et {{PARAGRAPHE_DISPO_ET_ACTION_IA}} (candidature spontanée), rédige chacun de ces paragraphes de façon fluide et personnalisée (accroche sur l'entreprise, lien entre le profil de Laura et le domaine visé, disponibilité et proposition d'entretien) tout en conservant fidèlement le paragraphe fixe sur ses 4 langues, son expérience chez Ecomanif SA, Office 365 et sa formation RH à l'IFP de Gland.
 - Ne mens jamais et n'invente JAMAIS de diplômes, d'expériences ou de compétences que Laura n'a pas dans sa lettre type.
-- Rédige en français suisse (ton professionnel, direct, sans emphase). Interdiction d’utiliser des clichés ("parcours non linéaire", "dynamique et solaire", "orientée solutions", "passionnée par le travail bien fait").
-- Garde exactement 4 paragraphes bien équilibrés dans "bodyParagraphs". Longueur totale des 3 paragraphes générés : 160 à 220 mots maximum afin que la lettre tienne impérativement sur une seule page A4.
+${lengthAndToneRules}
 - N'inclus PAS la formule d'appel ("Madame, Monsieur,") ni la formule de politesse finale ("Dans cette attente, je vous prie d'agréer...") ni la signature dans "bodyParagraphs" : elles sont gérées automatiquement.
 - Si l'utilisateur n'a pas rempli l'adresse complète (ou seulement le nom de l'entreprise) et que tu trouves l'adresse postale suisse exacte via l'annonce ou Google Search, propose-la dans "suggestedAddress" (format suisse sur 3-4 lignes). Sinon mets null.
 - Si une personne de contact est mentionnée dans l'annonce alors que le champ "Personne de contact" est vide, propose son nom dans "suggestedContact". Sinon mets null.

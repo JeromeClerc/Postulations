@@ -28,6 +28,11 @@ export const TEMPLATES = [
     label: "Offre spontanée",
     file: 'LM_Offre_spontanee.docx',
   },
+  {
+    id: 'commerce_details',
+    label: "Commerce de détail",
+    file: 'LM_Commerce_details.docx',
+  },
 ];
 
 function decodeXmlEntities(text) {
